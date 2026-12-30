@@ -35,29 +35,8 @@ export async function middleware(request: NextRequest) {
     }
   );
 
-  // Refresh session via getUser (more reliable than getSession for validation)
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  const { pathname } = request.nextUrl;
-
-  // Protect dashboard routes
-  if (!user && pathname.startsWith('/dashboard')) {
-    const url = request.nextUrl.clone();
-    url.pathname = '/login';
-    return NextResponse.redirect(url);
-  }
-
-  // Protect doctor dashboard routes
-  if (!user && pathname.startsWith('/doctor/dashboard')) {
-    const url = request.nextUrl.clone();
-    url.pathname = '/doctor/login';
-    return NextResponse.redirect(url);
-  }
-
-  // Do NOT redirect /login here — handle it client-side in login/page.tsx
-  // to prevent redirect loops between middleware and dashboard layout.
+  // Refresh the session and sync cookies — DO NOT redirect here.
+  await supabase.auth.getUser();
 
   return response;
 }
@@ -66,5 +45,7 @@ export const config = {
   matcher: [
     '/dashboard/:path*',
     '/doctor/dashboard/:path*',
+    '/login',
+    '/doctor/login',
   ],
 };
