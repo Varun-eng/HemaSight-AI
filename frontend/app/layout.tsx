@@ -14,12 +14,16 @@ export default function DashboardLayout({
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let mounted = true;
+
     const checkAuth = async () => {
       const {
-        data: { user },
-      } = await supabase.auth.getUser();
+        data: { session },
+      } = await supabase.auth.getSession();
 
-      if (!user) {
+      if (!mounted) return;
+
+      if (!session) {
         router.replace('/login');
       } else {
         setLoading(false);
@@ -27,6 +31,10 @@ export default function DashboardLayout({
     };
 
     checkAuth();
+
+    return () => {
+      mounted = false;
+    };
   }, [router, supabase]);
 
   if (loading) {
